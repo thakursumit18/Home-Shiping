@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Scalable MRV — Agroforestry & Rice Carbon Projects</title>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+      --success:#10b981; --danger:#ef4444;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071022 0%, #071228 100%);color:#e6eef6}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:12px}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#042027}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:20px}
+
+    /* Sidebar */
+    .sidebar{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .section-title{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .card{background:var(--glass);padding:12px;border-radius:10px;margin-bottom:12px}
+    .input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    label{display:block;font-size:12px;margin-bottom:6px;color:var(--muted)}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#022;cursor:pointer;font-weight:600}
+    .btn.secondary{background:#1f2937;color:#e6eef6}
+    .small{font-size:12px}
+
+    /* Main */
+    .main{display:flex;flex-direction:column;gap:12px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead th{color:var(--muted);text-align:left;padding:8px;border-bottom:1px dashed rgba(255,255,255,0.04)}
+    tbody td{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.02)}
+
+    footer{margin-top:16px;color:var(--muted);font-size:12px}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .layout{grid-template-columns:1fr;}
+      .grid2{grid-template-columns:1fr}
+    }
+
+    /* badge */
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.04);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">MRV</div>
+      <div>
+        <h1>Scalable MRV Solutions — Agroforestry & Rice Carbon Projects</h1>
+        <p class="lead">Interactive single-file demo: data entry, estimation engine, verification checklist, charting, and report export.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="section-title">Project Details</div>
+          <label>Project name<input id="projName" class="input" placeholder="e.g. Riverbank Agroforestry Pilot"></label>
+          <label>Location (Region)<input id="projRegion" class="input" placeholder="e.g. Assam, India"></label>
+          <label>Type
+            <select id="projType" class="input">
+              <option value="agroforestry">Agroforestry</option>
+              <option value="rice">Rice-based (paddy) GHG reduction</option>
+            </select>
+          </label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" id="newProject">Create / Reset</button>
+            <button class="btn secondary" id="loadSample">Load Sample</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Measurement Inputs</div>
+          <label>Area (ha)<input type="number" id="area" class="input" step="0.01" value="1"></label>
+          <label>Measurement Year<input type="number" id="year" class="input" value="2025"></label>
+          <label>Tree Density (trees/ha) <input type="number" id="density" class="input" value="250"></label>
+          <label>Average Tree DBH (cm) <input type="number" id="dbh" class="input" value="12"></label>
+          <label>Rice methane mitigation factor (%) <input type="number" id="riceFactor" class="input" value="10"></label>
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" id="estimate">Estimate Carbon</button>
+            <button class="btn secondary" id="addLog">Add MRV Log</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Verification Checklist</div>
+          <label><input type="checkbox" id="chkBaseline"> Baseline data verified</label><br>
+          <label><input type="checkbox" id="chkMeasurements"> Field measurements quality checked</label><br>
+          <label><input type="checkbox" id="chkPermanence"> Permanence & leakage assessed</label><br>
+          <label><input type="checkbox" id="chkThirdParty"> Third-party validation scheduled</label>
+          <div style="margin-top:8px"><button class="btn" id="exportChecklist">Export Checklist</button></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="section-title">Estimation Summary</div>
+              <div id="summaryText">No estimate yet — enter inputs and click <strong>Estimate Carbon</strong>.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge" id="projectBadge">No project</div>
+              <div style="margin-top:8px"><button class="btn" id="downloadReport">Download CSV Report</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="section-title">Interactive Chart</div>
+            <canvas id="estChart" height="160"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="section-title">MRV Logs</div>
+            <table id="logsTable">
+              <thead><tr><th>Time</th><th>Type</th><th>Details</th><th>Estimated CO₂e (t)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Quick Actions</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="simulate5">Simulate 5-yr Projection</button>
+            <button class="btn secondary" id="clearLogs">Clear Logs</button>
+            <label for="csvfile" class="btn secondary" style="cursor:pointer">Upload CSV</label>
+            <input id="csvfile" type="file" accept="text/csv" style="display:none">
+          </div>
+        </div>
+
+        <footer>
+          <div>Designed for demonstration — replace formulas and parameters with your project's MRV methodology and validated emission factors before use.</div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Simple estimator functions (placeholder — swap with validated MRV equations)
+    function estimateAgroforestry(area, density, dbh){
+      // Allometric estimate (very simplified): biomass per tree ~ 0.1 * DBH^2.5 (not scientific here) -> convert to tC
+      const biomassPerTree = 0.0001 * Math.pow(dbh,2.5); // metric tonnes dry biomass per tree (toy model)
+      const biomass = biomassPerTree * density * area; // tonnes
+      const carbon = biomass * 0.47; // tC
+      const co2e = carbon * 44/12; // tCO2e
+      return {biomass, carbon, co2e};
+    }
+
+    function estimateRice(area, riceFactor){
+      // baseline CH4 emissions per ha-year (toy): 200 kg CH4/ha -> convert to CO2e (1 kg CH4 = 25 kg CO2e)
+      const baselineCH4 = 200; // kg CH4/ha
+      const reducedCH4 = baselineCH4 * (1 - riceFactor/100);
+      const avoidedCH4 = baselineCH4 - reducedCH4; // kg
+      const co2e = (avoidedCH4/1000) * 25; // tCO2e avoided per ha
+      const total = co2e * area;
+      return {avoidedCH4_kg: avoidedCH4*area, co2e: total};
+    }
+
+    // App state
+    const state = {project:null, logs:[], chart:null};
+
+    // Elements
+    const projName = document.getElementById('projName');
+    const projRegion = document.getElementById('projRegion');
+    const projType = document.getElementById('projType');
+    const area = document.getElementById('area');
+    const year = document.getElementById('year');
+    const density = document.getElementById('density');
+    const dbh = document.getElementById('dbh');
+    const riceFactor = document.getElementById('riceFactor');
+    const summaryText = document.getElementById('summaryText');
+    const projectBadge = document.getElementById('projectBadge');
+    const logsTableBody = document.querySelector('#logsTable tbody');
+
+    document.getElementById('newProject').addEventListener('click', ()=>{
+      projName.value='';projRegion.value='';projType.value='agroforestry';
+      projectBadge.textContent='No project';state.project=null;state.logs=[];renderLogs();updateChart();summaryText.textContent='No estimate yet — enter inputs and click Estimate Carbon.';
+    });
+
+    document.getElementById('loadSample').addEventListener('click', ()=>{
+      projName.value='Riverbank Agroforestry Pilot';projRegion.value='Assam, India';projType.value='agroforestry';area.value=5;density.value=400;dbh.value=14;year.value=2025;projectBadge.textContent='Riverbank Agroforestry Pilot';state.project={name:projName.value,region:projRegion.value,type:projType.value};
+    });
+
+    document.getElementById('estimate').addEventListener('click', ()=>{
+      const a = parseFloat(area.value)||0;
+      if(projType.value==='agroforestry'){
+        const res = estimateAgroforestry(a, parseFloat(density.value)||0, parseFloat(dbh.value)||0);
+        summaryText.innerHTML = `<strong>Agroforestry estimate:</strong> Biomass ${res.biomass.toFixed(2)} t, Carbon ${res.carbon.toFixed(2)} tC, <strong>CO₂e ${res.co2e.toFixed(2)} t</strong>`;
+        projectBadge.textContent = projName.value || 'Agroforestry';
+        state.lastEstimate = {type:'agroforestry',co2e:res.co2e,detail:res};
+        updateChart();
+      } else {
+        const res = estimateRice(a, parseFloat(riceFactor.value)||0);
+        summaryText.innerHTML = `<strong>Rice-based estimate:</strong> Avoided CH₄ ${(res.avoidedCH4_kg).toFixed(0)} kg, <strong>CO₂e avoided ${res.co2e.toFixed(2)} t</strong>`;
+        projectBadge.textContent = projName.value || 'Rice-based';
+        state.lastEstimate = {type:'rice',co2e:res.co2e,detail:res};
+        updateChart();
+      }
+
+      // auto-add a log preview
+      addLog('estimate', state.lastEstimate.co2e, `Auto log from estimate (${projType.value})`);
+    });
+
+    function addLog(type, co2e, details){
+      const now = new Date();
+      const entry = {time: now.toISOString(), type, details, co2e: Number((co2e||0).toFixed(3))};
+      state.logs.unshift(entry);
+      renderLogs();
+      updateChart();
+    }
+
+    document.getElementById('addLog').addEventListener('click', ()=>{
+      if(!state.lastEstimate){ alert('Run an estimate first.'); return; }
+      addLog('measurement', state.lastEstimate.co2e, `Field measurement recorded (${projType.value})`);
+    });
+
+    document.getElementById('clearLogs').addEventListener('click', ()=>{ if(confirm('Clear all logs?')){ state.logs=[]; renderLogs(); updateChart(); } });
+
+    function renderLogs(){
+      logsTableBody.innerHTML='';
+      if(state.logs.length===0){ logsTableBody.innerHTML='<tr><td colspan="4" style="color:var(--muted)">No logs yet</td></tr>'; return; }
+      for(const l of state.logs){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${new Date(l.time).toLocaleString()}</td><td>${l.type}</td><td>${l.details}</td><td>${l.co2e}</td>`;
+        logsTableBody.appendChild(tr);
+      }
+    }
+
+    // Chart
+    const ctx = document.getElementById('estChart').getContext('2d');
+    state.chart = new Chart(ctx,{
+      type:'bar',
+      data:{labels:[],datasets:[{label:'tCO₂e',data:[]}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}
+    });
+
+    function updateChart(){
+      // show last 8 logs by time
+      const labels = state.logs.slice(0,8).map(l=>new Date(l.time).toLocaleDateString());
+      const data = state.logs.slice(0,8).map(l=>l.co2e);
+      state.chart.data.labels = labels.reverse();
+      state.chart.data.datasets[0].data = data.reverse();
+      state.chart.update();
+    }
+
+    // simulate 5-year projection
+    document.getElementById('simulate5').addEventListener('click', ()=>{
+      const a = parseFloat(area.value)||0;
+      const type = projType.value;
+      const base = type==='agroforestry' ? estimateAgroforestry(a, parseFloat(density.value)||0, parseFloat(dbh.value)||0).co2e : estimateRice(a, parseFloat(riceFactor.value)||0).co2e;
+      // simple growth/accumulation: assume 5% annual increase for agroforestry, or fixed avoided for rice
+      const years = [];
+      const nowY = parseInt(year.value)||new Date().getFullYear();
+      for(let i=0;i<5;i++){
+        const y = nowY + i;
+        const val = type==='agroforestry' ? base * Math.pow(1.05,i) : base; // rice avoids same each year
+        years.push({year:y,val});
+      }
+      // add logs
+      years.forEach(y=> addLog('projection', y.val, `Projection for ${y.year}`));
+      alert('5-year projection simulated and added to logs.');
+    });
+
+    // CSV export
+    function downloadCSV(){
+      const rows = [];
+      rows.push(['Project', projName.value||'', 'Region', projRegion.value||'', 'Type', projType.value||'']);
+      rows.push(['Area_ha', area.value, 'Year', year.value]);
+      rows.push([]);
+      rows.push(['Time','Type','Details','CO2e_t']);
+      for(const l of state.logs){ rows.push([l.time, l.type, '"'+l.details+'"', l.co2e]); }
+      const csv = rows.map(r=>r.join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = (projName.value||'mrv_report') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    document.getElementById('downloadReport').addEventListener('click', downloadCSV);
+
+    // Export checklist (simple text file)
+    document.getElementById('exportChecklist').addEventListener('click', ()=>{
+      const checks = [];
+      checks.push('Baseline verified: ' + (document.getElementById('chkBaseline').checked));
+      checks.push('Measurements QA: ' + (document.getElementById('chkMeasurements').checked));
+      checks.push('Permanence assessed: ' + (document.getElementById('chkPermanence').checked));
+      checks.push('Third-party validation scheduled: ' + (document.getElementById('chkThirdParty').checked));
+      const blob = new Blob([checks.join('\n')],{type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = (projName.value||'checklist') + '.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // CSV upload parser (very small)
+    document.getElementById('csvfile').addEventListener('change', (e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const text = ev.target.result;
+        // parse rows, expecting Time,Type,Details,CO2e columns optionally
+        const lines = text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>0);
+        for(const ln of lines.slice(1)){ // skip header
+          const cols = ln.split(',');
+          if(cols.length>=4){
+            state.logs.unshift({time:cols[0].replace(/\"/g,''),type:cols[1],details:cols[2].replace(/\"/g,''),co2e:parseFloat(cols[3])||0});
+          }
+        }
+        renderLogs(); updateChart();
+        alert('CSV uploaded and logs appended.');
+      };
+      reader.readAsText(f);
+    });
+
+    // initialize
+    renderLogs(); updateChart();
+
+  </script>
+</body>
+</html>
