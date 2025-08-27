@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HOME SHIPING (HTML/CSS/JS)</title>
+  <meta name="description" content="A single‑file logistics marketplace demo built with plain HTML, CSS, and JavaScript." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1220;      
+      --panel:#0f172a;  
+      --muted:#94a3b8;  
+      --ink:#e2e8f0;   
+      --brand:#22c55e;   
+      --accent:#38bdf8; 
+      --danger:#ef4444;  
+      --card:#0b132b;    
+      --shadow:0 20px 40px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+      background:linear-gradient(180deg,#0b1220 0%, #0b132b 100%);
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1100px,92%);margin-inline:auto}
+    .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:#111827;color:#f8fafc;box-shadow:var(--shadow);font-weight:600}
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+    .btn.brand{background:linear-gradient(135deg,var(--brand),#16a34a);}
+    .btn.ghost{background:rgba(255,255,255,.06)}
+    .chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid rgba(255,255,255,.12);padding:.35rem .6rem;border-radius:999px;font-size:.78rem;color:var(--muted)}
+    /* Header */
+    header{position:sticky;top:0;z-index:40;background:rgba(11,18,32,.7);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
+    .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.3px}
+    .brand .logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 210deg,var(--accent),var(--brand));display:grid;place-items:center;box-shadow:0 10px 30px rgba(34,197,94,.25)}
+    .brand small{color:var(--muted);font-weight:600}
+    .navlinks{display:flex;gap:1rem;align-items:center}
+    .navlinks a{padding:.5rem .8rem;border-radius:10px;color:#cbd5e1}
+    .navlinks a:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;padding:3rem 0 2rem}
+    .hero h1{font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.1;margin:0 0 .8rem}
+    .hero p{color:#cbd5e1;margin:0 0 1.2rem}
+    .heroCard{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);padding:1rem;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+    .field{display:flex;flex-direction:column;gap:.4rem}
+    label{font-size:.85rem;color:#a6b1c2}
+    input,select{width:100%;padding:.9rem 1rem;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e5e7eb}
+    input::placeholder{color:#94a3b8}
+    .row{display:flex;gap:.8rem;align-items:center}
+    .heroActions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1rem}
+    .stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:1rem;border-radius:14px;text-align:center}
+    .stat b{font-size:1.25rem}
+    .muted{color:var(--muted)}
+    /* Sections */
+    section{padding:2.5rem 0;border-top:1px solid rgba(255,255,255,.06)}
+    h2{font-size:1.6rem;margin:0 0 .6rem}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1rem;box-shadow:var(--shadow)}
+    .card h3{margin:.2rem 0 .3rem;font-size:1.1rem}
+    .tag{display:inline-flex;gap:.4rem;align-items:center;padding:.25rem .5rem;border-radius:999px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.35);font-size:.75rem}
+    .price{font-weight:800}
+    /* Results */
+    #results{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+    .result{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:1rem;border-radius:16px}
+    .result .row{justify-content:space-between}
+    .badge{font-size:.72rem;padding:.2rem .5rem;border-radius:6px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.35)}
+    .meta{font-size:.88rem;color:#cbd5e1}
+    .inline{display:inline-flex;gap:.4rem;align-items:center}
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:1rem}
+    .modalInner{width:min(520px,96%);background:#0b1220;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:1.2rem;box-shadow:var(--shadow)}
+    .modal.show{display:grid}
+    .modalHeader{display:flex;justify-content:space-between;align-items:center}
+    .close{background:transparent;border:0;color:#cbd5e1;font-size:1.4rem}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:1rem 0}
+    /* Footer */
+    footer{padding:2rem 0;color:#94a3b8}
+    .footergrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1rem}
+    .copy{opacity:.7}
+    /* Responsive */
+    @media (max-width:1024px){
+      .hero{grid-template-columns:1fr}
+      #results{grid-template-columns:1fr}
+      .cards{grid-template-columns:1fr 1fr}
+      .stats{grid-template-columns:1fr 1fr}
+      .footergrid{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:640px){
+      .cards{grid-template-columns:1fr}
+      .navlinks{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="logo" aria-hidden="true">🚛</span>
+        <span>Home Shiping </span>
+      </a>
+      <nav class="navlinks">
+        <a href="#quote">Get Quote</a>
+        <a href="#services">Services</a>
+        <a href="#results">Carriers</a>
+        <a href="#contact">Contact</a>
+        <a class="btn ghost" href="#track">Track</a>
+        <a class="btn brand" href="#quote">Post Load</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="top">
+      <div>
+        <span class="chip">Trusted by 2,500+ shippers</span>
+        <h1>Book trucks, track loads, and get instant quotes—
+          <span style="background:linear-gradient(90deg,var(--accent),var(--brand));-webkit-background-clip:text;background-clip:text;color:transparent">all in one place</span>
+        </h1>
+        <p>Simple logistics marketplace UI built with plain HTML/CSS/JS. Try a demo search below, then book a carrier or request a quote.</p>
+
+        <div class="heroCard">
+          <form id="searchForm" aria-label="Search loads">
+            <div class="grid2">
+              <div class="field">
+                <label for="from">Pickup</label>
+                <input id="from" name="from" placeholder="e.g., Mumbai" required />
+              </div>
+              <div class="field">
+                <label for="to">Drop</label>
+                <input id="to" name="to" placeholder="e.g., Delhi" required />
+              </div>
+              <div class="field">
+                <label for="truck">Truck Type</label>
+                <select id="truck" name="truck">
+                  <option>Open 20 ft</option>
+                  <option>Container 32 ft</option>
+                  <option>Taurus 16 ton</option>
+                  <option>LCV 14 ft</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="date">Pickup Date</label>
+                <input id="date" type="date" required />
+              </div>
+            </div>
+            <div class="heroActions">
+              <button class="btn brand" type="submit">Search Carriers</button>
+              <button class="btn ghost" type="button" id="resetBtn">Reset</button>
+              <span class="chip" id="searchMeta">Ready</span>
+            </div>
+          </form>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="statLoads">12.4k</b><div class="muted">Loads Covered</div></div>
+          <div class="stat"><b>1,200+</b><div class="muted">Verified Trucks</div></div>
+          <div class="stat"><b>98.6%</b><div class="muted">On‑time Rate</div></div>
+          <div class="stat"><b>24×7</b><div class="muted">Support</div></div>
+        </div>
+      </div>
+
+      <div class="heroCard">
+        <h3 style="margin:.2rem 0 .6rem">Live Tracking</h3>
+        <div class="row" style="gap:.5rem">
+          <input id="trackId" placeholder="Enter LR/Tracking ID" />
+          <button class="btn" id="trackBtn" type="button">Track</button>
+        </div>
+        <div id="trackResult" class="muted" style="margin:.6rem 0 0"></div>
+        <div class="divider"></div>
+        <h3 style="margin:.2rem 0 .2rem">Quick Quote</h3>
+        <form id="quote" class="grid2">
+          <input placeholder="Company Name" required />
+          <input placeholder="Phone / Email" required />
+          <input placeholder="From City" required />
+          <input placeholder="To City" required />
+          <select>
+            <option>General</option>
+            <option>Refrigerated</option>
+            <option>Hazmat</option>
+          </select>
+          <input placeholder="Weight (tons)" type="number" min="1" max="40" />
+          <button class="btn brand" type="submit">Request Quote</button>
+        </form>
+        <div id="quoteMsg" class="muted"></div>
+      </div>
+    </section>
+
+    <section id="services">
+      <h2>Popular Lanes & Services</h2>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Mumbai ⇄ Delhi</span>
+          <h3>FTL / Dedicated Truck</h3>
+          <p class="muted">Door‑to‑door service with 32 ft containers. Live tracking, POD, and e‑invoicing.</p>
+          <div class="row" style="justify-content:space-between">
+            <span class="price">₹38,000–₹45,000</span>
+            <button class="btn" data-book="Mumbai-Delhi">Book</button>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag">Bengaluru ⇄ Hyderabad</span>
+          <h3>Express LTL</h3>
+          <p class="muted">Consolidated moves with daily departures. Ideal for pallets and crates.</p>
+          <div class="row" style="justify-content:space-between">
+            <span class="price">₹8,000–₹12,000</span>
+            <button class="btn" data-book="BLR-HYD">Book</button>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag">Chennai ⇄ Pune</span>
+          <h3>Project Cargo</h3>
+          <p class="muted">Over‑dimension consignments with permits, escorts, and route surveys.</p>
+          <div class="row" style="justify-content:space-between">
+            <span class="price">On Request</span>
+            <button class="btn" data-book="MAA-PNQ">Book</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Available Carriers</h2>
+      <div id="results"></div>
+    </section>
+
+    <section id="contact">
+      <h2>Need help?</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>24×7 Support</h3>
+          <p class="muted">Call, WhatsApp, or email. We respond in minutes and monitor every trip.</p>
+          <div class="row"><span class="chip">support@your‑freight.app</span><span class="chip">+91 90xx‑xx‑xxxx</span></div>
+        </div>
+        <div class="card">
+          <h3>For Fleet Owners</h3>
+          <p class="muted">Get verified loads, fast payments, and digital PODs. No paperwork.</p>
+          <button class="btn">Register Truck</button>
+        </div>
+        <div class="card">
+          <h3>For Enterprises</h3>
+          <p class="muted">Contract rates, SLAs, dashboards, and dedicated account managers.</p>
+          <button class="btn">Talk to Sales</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footergrid">
+      <div>
+        <div class="brand"><span class="logo">🚛</span><span>Home Shiping</span></div>
+        <p class="copy">© <span id="year"></span> A Home Shiping Comapny.</p>
+      </div>
+      <div>
+        <div class="muted">Company</div>
+        <a href="#services">Services</a><br>
+        <a href="#contact">Contact</a><br>
+        <a href="#quote">Quotes</a>
+      </div>
+      <div>
+        <div class="muted">Legal</div>
+        <a href="#">Terms</a><br>
+        <a href="#">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking Modal -->
+  <div class="modal" id="modal">
+    <div class="modalInner">
+      <div class="modalHeader">
+        <strong>Confirm Booking</strong>
+        <button class="close" aria-label="Close" id="modalClose">×</button>
+      </div>
+      <div class="divider"></div>
+      <div id="modalBody" class="muted">Loading…</div>
+      <div class="row" style="justify-content:flex-end;margin-top:1rem">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn brand" id="confirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Helpers ---
+    const $ = (q,root=document)=>root.querySelector(q);
+    const $$ = (q,root=document)=>[...root.querySelectorAll(q)];
+    const fmtINR = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
+
+    // --- Mock Data ---
+    const carriers = [
+      {name:'GreenLine Logistics', rating:4.8, price:42000, type:'Container 32 ft', eta:'3–4 days', verified:true},
+      {name:'SwiftRoad Carriers',  rating:4.6, price:39500, type:'Open 20 ft',    eta:'3–4 days', verified:true},
+      {name:'TrustMove Transports',rating:4.9, price:44500, type:'Container 32 ft', eta:'2–3 days', verified:true},
+      {name:'MetroHaul',           rating:4.4, price:38000, type:'Open 20 ft',    eta:'4–5 days', verified:false},
+      {name:'Northern Wheels',     rating:4.7, price:41000, type:'Taurus 16 ton', eta:'3–4 days', verified:true},
+      {name:'Shakti Freightlines', rating:4.5, price:39900, type:'LCV 14 ft',      eta:'1–2 days', verified:true},
+    ];
+
+    // --- State ---
+    const state = { from:'', to:'', truck:'Open 20 ft', date:'', selected:null };
+
+    // --- UI Init ---
+    const resultsEl = $('#results');
+    const searchMeta = $('#searchMeta');
+    const yearEl = $('#year');
+    yearEl.textContent = new Date().getFullYear();
+
+    function renderResults(list){
+      resultsEl.innerHTML = '';
+      if(!list.length){
+        resultsEl.innerHTML = `<div class="card"><b>No carriers found</b><div class="muted">Try a different truck type or lane.</div></div>`;
+        return;
+      }
+      list.forEach((c,i)=>{
+        const el = document.createElement('div');
+        el.className = 'result';
+        el.innerHTML = `
+          <div class="row">
+            <div class="inline" style="gap:.6rem">
+              <strong>${c.name}</strong>
+              ${c.verified?`<span class="badge">Verified</span>`:''}
+            </div>
+            <div class="inline muted">⭐ ${c.rating.toFixed(1)}</div>
+          </div>
+          <div class="row" style="margin:.4rem 0 .8rem">
+            <div class="meta">${state.from||'—'} → ${state.to||'—'} · ${c.type} · ${c.eta}</div>
+            <div class="price">${fmtINR(c.price)}</div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <button class="btn" data-book-index="${i}">Book</button>
+          </div>`;
+        resultsEl.appendChild(el);
+      });
+      $$('[data-book-index]').forEach(b=>b.addEventListener('click',onBookFromResults));
+    }
+
+    function onBookFromResults(e){
+      const idx = +e.currentTarget.dataset.bookIndex;
+      state.selected = carriers[idx];
+      openModal(`Book <b>${state.selected.name}</b> for <b>${fmtINR(state.selected.price)}</b><br><br>
+        <div class='grid2'>
+          <input id='cName' placeholder='Contact Person' required />
+          <input id='cPhone' placeholder='Phone' required />
+          <input id='cGst' placeholder='GST (optional)' />
+          <input id='cEmail' placeholder='Email (optional)' />
+        </div>
+      `);
+    }
+
+    function openModal(html){
+      $('#modalBody').innerHTML = html;
+      $('#modal').classList.add('show');
+    }
+    function closeModal(){ $('#modal').classList.remove('show'); }
+
+    // --- Search ---
+    $('#searchForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      state.from = $('#from').value.trim();
+      state.to   = $('#to').value.trim();
+      state.truck= $('#truck').value;
+      state.date = $('#date').value;
+      if(!state.from || !state.to || !state.date){
+        searchMeta.textContent = 'Please fill all fields';
+        searchMeta.style.color = 'var(--danger)';
+        return;
+      }
+      searchMeta.style.color = '';
+      searchMeta.textContent = `${state.from} → ${state.to} · ${state.truck}`;
+      const list = carriers.filter(c=>c.type===state.truck || Math.random()>.5)
+        .sort((a,b)=>a.price-b.price)
+        .slice(0,4);
+      renderResults(list);
+      window.scrollTo({top:resultsEl.getBoundingClientRect().top + window.scrollY - 80, behavior:'smooth'});
+    });
+
+    $('#resetBtn').addEventListener('click',()=>{
+      $('#searchForm').reset();
+      searchMeta.textContent = 'Ready';
+      resultsEl.innerHTML = '';
+    });
+
+    // --- Quick Quote ---
+    $('#quote').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      $('#quoteMsg').textContent = 'Thanks! Our team will reach out with a quote shortly.';
+    });
+
+    // --- Tracking ---
+    $('#trackBtn').addEventListener('click',()=>{
+      const id = $('#trackId').value.trim();
+      if(!id){ $('#trackResult').textContent = 'Enter a valid tracking ID.'; return; }
+      const stages = ['Booked','At Pickup','In Transit','Near Delivery','Delivered'];
+      const idx = Math.min(id.length % stages.length, stages.length-1);
+      $('#trackResult').textContent = `Status: ${stages[idx]} · Last update ${1+idx}h ago`;
+    });
+
+    // --- Book buttons in cards ---
+    $$('[data-book]').forEach(btn=>btn.addEventListener('click',()=>{
+      const lane = btn.getAttribute('data-book');
+      openModal(`Confirm booking for <b>${lane}</b>?\n<div class='muted'>A sales rep will call to verify details.</div>`);
+    }));
+
+    // --- Modal actions ---
+    $('#modalClose').addEventListener('click', closeModal);
+    $('#cancelBtn').addEventListener('click', closeModal);
+    $('#confirmBtn').addEventListener('click', ()=>{
+      const name = $('#cName')?.value || 'Customer';
+      closeModal();
+      alert(`Booking confirmed! Thanks, ${name}. A confirmation SMS has been sent.`);
+    });
+
+    // Prefill date to today
+    const today = new Date().toISOString().slice(0,10);
+    $('#date').value = today;
+
+    // Initial empty results
+    renderResults([]);
+  </script>
+</body>
+</html>
